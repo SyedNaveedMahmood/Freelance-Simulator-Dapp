@@ -1,0 +1,120 @@
+Manual Test Checklist - Freelance Marketplace
+
+Setup
+1) Start Ganache GUI on 127.0.0.1:7545 with network id 5777.
+2) In MetaMask, select the Ganache network (chain id 5777) and import 3 accounts:
+   - Account A: Arbiter (deployer)
+   - Account B: Client
+   - Account C: Freelancer
+3) From project root:
+   - truffle migrate --reset --network development
+   - npm run dev
+4) Open http://localhost:3000 in the browser.
+
+Checkpoint 1: Initial Load
+- Expected: Page shows "Ready." loader message, no fatal error.
+- Expected: Connected Account shown and Role is Arbiter (Account A).
+- Expected: Fees Collected and Escrow Locked show numeric ETH values.
+Take Screenshot #1.
+
+Checkpoint 2: Register Client
+1) Switch MetaMask to Account B (Client).
+2) Refresh page.
+3) In Registration, enter name "Client One", role "Client", click Register.
+- Expected: Role shows Client, registration card disappears.
+Take Screenshot #2.
+
+Checkpoint 3: Register Freelancer
+1) Switch MetaMask to Account C (Freelancer).
+2) Refresh page.
+3) In Registration, enter name "Freelancer One", role "Freelancer", click Register.
+- Expected: Role shows Freelancer, Reputation shows 100.
+Take Screenshot #3.
+
+Checkpoint 4: Post Job
+1) Switch MetaMask to Account B (Client).
+2) Post a job:
+   - Title: "Logo Design"
+   - Category: "Design"
+   - Budget: 0.5
+   - Date: tomorrow (any future date)
+3) Verify job appears in Marketplace list (Open Jobs).
+- Expected: Job listed with status Open, budget 0.5 ETH.
+Take Screenshot #4.
+
+Checkpoint 5: Place Bid
+1) Switch MetaMask to Account C (Freelancer).
+2) Click "View" on the posted job.
+3) Place bid:
+   - Bid: 0.4
+   - Proposed days: 5
+4) Confirm transaction in MetaMask.
+- Expected: Bid appears in the bids table.
+Take Screenshot #5.
+
+Checkpoint 6: Hire & Escrow
+1) Switch MetaMask to Account B (Client).
+2) Click "View" on the job.
+3) Click "Hire & Escrow" on the bid, confirm MetaMask payment.
+- Expected: Status becomes InProgress.
+- Expected: "Funds in Escrow" badge appears in job details.
+- Expected: Escrow Locked value increases by 0.4 ETH.
+Take Screenshot #6.
+
+Checkpoint 7: Submit Work
+1) Switch MetaMask to Account C (Freelancer).
+2) In Freelancer Panel "My Hired Jobs", click "Submit Work".
+3) Confirm transaction.
+- Expected: Status becomes Submitted.
+Take Screenshot #7.
+
+Checkpoint 8: Approve Work & Fee
+1) Switch MetaMask to Account B (Client).
+2) In Client Jobs list, click "Approve".
+3) Confirm transaction.
+- Expected: Status becomes Closed.
+- Expected: Fees Collected increases by ~2% of 0.4 ETH (0.008 ETH).
+- Expected: Freelancer Reputation increases by +10 (now 110).
+Take Screenshot #8.
+
+Checkpoint 9: Dispute Flow
+1) Post a second job:
+   - Title: "Landing Page"
+   - Category: "Dev"
+   - Budget: 2
+   - Date: future date
+2) Switch to Freelancer (Account C), place bid 1.5 ETH, then switch to Client and Hire.
+3) Switch to Freelancer and Submit Work.
+4) Switch to Client and click "Dispute" instead of Approve.
+- Expected: Job status becomes Disputed and appears in Arbiter panel.
+Take Screenshot #9.
+
+Checkpoint 10: Arbiter Resolution - Refund
+1) Switch MetaMask to Account A (Arbiter).
+2) In Arbiter panel, click "Refund Client".
+3) Confirm transaction.
+- Expected: Status becomes Resolved.
+- Expected: Freelancer Reputation decreases by 20 (from 110 to 90).
+- Expected: Escrow Locked decreases (back down).
+Take Screenshot #10.
+
+Checkpoint 11: Arbiter Resolution - Pay Freelancer
+1) Repeat dispute flow quickly with a third job:
+   - Title: "API Integration"
+   - Category: "Dev"
+   - Budget: 1
+   - Bid: 1
+   - Dispute
+2) Switch to Arbiter and click "Pay Freelancer".
+- Expected: Status becomes Resolved.
+- Expected: Fees Collected increases by ~1% of 1 ETH (0.01 ETH).
+Take Screenshot #11.
+
+Checkpoint 12: Withdraw Fees
+1) In Arbiter panel, enter a small amount (e.g. 0.005) in Withdraw fees.
+2) Click Withdraw and confirm.
+- Expected: Fees Collected decreases by withdrawn amount.
+Take Screenshot #12.
+
+Notes
+- If anything fails, grab the browser console logs (lines starting with [App]) and provide them.
